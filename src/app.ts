@@ -12,9 +12,16 @@ import { World } from './world.ts';
 
 const MAX_BODY_BYTES = 100_000;
 const FILES: Record<string, [file: string, type: string]> = {
-  '/': ['index.html', 'text/html'],
-  '/app.js': ['app.js', 'text/javascript'],
-  '/style.css': ['style.css', 'text/css'],
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/design': ['design.html', 'text/html; charset=utf-8'],
+  '/design.css': ['design.css', 'text/css; charset=utf-8'],
+  '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/effects.js': ['effects.js', 'text/javascript; charset=utf-8'],
+  '/map.js': ['map.js', 'text/javascript; charset=utf-8'],
+  '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/fonts/lexend.woff2': ['fonts/lexend.woff2', 'font/woff2'],
+  '/fonts/source-sans-3.woff2': ['fonts/source-sans-3.woff2', 'font/woff2'],
+  '/fonts/jetbrains-mono.woff2': ['fonts/jetbrains-mono.woff2', 'font/woff2'],
 };
 
 export interface AppOptions {
@@ -125,7 +132,7 @@ export function createApp({ dataDir, operatorToken, delay, think }: AppOptions):
 
   function sendFile(response: ServerResponse, [file, type]: [string, string]): void {
     response.writeHead(200, {
-      'content-type': `${type}; charset=utf-8`,
+      'content-type': type,
       'content-security-policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',

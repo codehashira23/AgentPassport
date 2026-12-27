@@ -2,7 +2,7 @@
 
 A small network where AI agents prove who they are, find partners and earn trust from checked work. Built for Dumroo Hackathon 2026, Problem 2.
 
-Three agents turn a lesson into a checked quiz. Three attacks then try to break the network. The design, attack results, limits and AI log are on one page: [docs/WRITEUP.md](docs/WRITEUP.md).
+Three agents turn a lesson into a checked quiz. Three attacks then try to break the network. The design, attack results, limits and AI log are on one page: [docs/WRITEUP.md](docs/WRITEUP.md). Fonts and design credits are in [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
 ## Run it
 
@@ -15,6 +15,8 @@ npm start
 Open the **Operator page** link printed in the terminal. It holds a one-time token, so only the person at that terminal can run scenarios or control agents. Without it, the page is view only.
 
 If port 3000 is busy, set `PORT` to another number.
+
+The system design, with diagrams, is at `/design` on the same address.
 
 ## Run the demo and each attack
 
@@ -59,4 +61,5 @@ Send signed messages to `POST /api/message`. `src/clients.ts` is a working clien
 | `src/clients.ts`, `src/world.ts` | Agent and owner clients, and the demo runner |
 | `src/scenarios.ts` | Teamwork and the three attacks |
 | `src/persistence.ts` | Log files and the hub key, kept in `data/` |
-| `src/app.ts`, `src/server.ts`, `public/` | Web server and page |
+| `src/app.ts`, `src/server.ts` | Web server |
+| `public/app.js`, `public/map.js`, `public/effects.js` | Page, live network map and motion |

@@ -1,3 +1,6 @@
+import { decrypt, followPointer, inStep, rollingScore } from './effects.js';
+import { drawMap } from './map.js';
+
 const RUNS = {
   teamwork: 'Teamwork',
   impersonation: 'Attack: impersonation',
@@ -21,6 +24,8 @@ let lastBody = '';
 let selectedId = null;
 const openDetails = new Set();
 const seenStamps = new Set();
+let lastSeq = null;
+let decryptedId = null;
 
 /** Build an element. Text is always set as text, so names and lessons can never inject HTML. */
 function h(tag, props = {}, ...children) {
@@ -80,7 +85,7 @@ function drawHeader() {
 
 function drawRuns() {
   fill('run-buttons', Object.entries(RUNS).map(([name, label]) =>
-    h('button', { id: `run-${name}`, type: 'button', disabled: !token, 'aria-pressed': String(state.run.name === name), onclick: () => { selectedId = null; post('/api/run', { name }); } }, label)));
+    inStep(h('button', { id: `run-${name}`, type: 'button', class: state.run.running && state.run.name === name ? 'running' : '', disabled: !token, 'aria-pressed': String(state.run.name === name), onclick: () => { selectedId = null; post('/api/run', { name }); } }, label), 2600)));
   const { report, error } = state.run;
   if (error) return fill('report', h('p', { class: 'verdict bad' }, `The run stopped: ${error}`));
   if (!report) {
@@ -103,7 +108,7 @@ function drawAgents() {
     const label = status === 'paused' && pausedBy === 'network' ? 'paused by the network' : status;
     return h('li', { class: id === selectedId ? 'selected' : '' },
       h('button', { id: `open-${id}`, type: 'button', class: 'pick', 'aria-pressed': String(id === selectedId), onclick: () => { selectedId = id; draw(); } },
-        h('strong', {}, name), h('span', { class: `state ${status}` }, label), h('span', { class: 'score' }, String(agent.reputation.overall))),
+        h('strong', {}, name), h('span', { class: `state ${status}` }, label), h('span', { class: 'score', 'data-score': id }, rollingScore(id, agent.reputation.overall))),
       status !== 'killed' && h('div', { class: 'actions' },
         status === 'active'
           ? h('button', { id: `toggle-${id}`, type: 'button', disabled: !token, 'aria-label': `Pause ${name}`, onclick: () => operate('pause', id, 'Paused from the web page') }, 'Pause')
@@ -121,14 +126,14 @@ function drawPassport() {
   const owner = state.owners.find((o) => o.id === agent.ownerId);
   const row = (term, value, className) => [h('dt', {}, term), h('dd', { class: className }, value)];
   fill('passport',
-    h('div', { class: 'passport' },
-      h('div', { class: 'who' }, h('h3', {}, agent.name), h('p', { class: 'big-score' }, String(reputation.overall), h('span', {}, ' of 100'))),
+    h('div', { class: 'passport spotlight' },
+      h('div', { class: 'who' }, h('h3', {}, agent.name), h('p', { class: 'big-score' }, h('span', { 'data-score': agent.agentId }, rollingScore(agent.agentId, reputation.overall)), h('small', {}, ' of 100'))),
       h('dl', {},
         row('Owner', `${agent.ownerName} (${owner.established ? 'established' : 'new'})`),
         row('Can do', skills),
         row('Allowed to', agent.permissions.join(', ') || 'nothing'),
         row('Status', agent.status),
-        row('ID', agent.agentId, 'id')),
+        h('dt', {}, 'ID'), h('dd', { id: 'agent-id', class: 'id', 'data-text': agent.agentId }, agent.agentId)),
       !owner.established && h('button', { id: `vouch-${owner.id}`, type: 'button', disabled: !token, onclick: () => operate('vouch', owner.id, 'Vouched from the web page') }, `Vouch for ${owner.name}`),
       h('h4', {}, 'Reputation stamps'),
       reputation.statement.length
@@ -142,13 +147,25 @@ function drawPassport() {
         }))
         : h('p', { class: 'quiet' }, 'No stamps yet. Every new agent starts at 20.'),
       reviews.length > 0 && disclosure(`reviews-${agent.agentId}`, `${reviews.length} reviews (opinions only, never counted)`,
-        h('ul', {}, reviews.map((r) => h('li', {}, `${r.stars} of 5 from ${r.reviewer}: ${r.text}`))))));
+        h('ul', {}, reviews.map((r) => h('li', {}, `${r.stars} of 5 from ${r.reviewer}: ${r.text}`)))),
+      h('p', { class: 'machine-zone', 'aria-hidden': 'true' }, machineZone(agent))));
+  if (decryptedId !== agent.agentId) {
+    decryptedId = agent.agentId;
+    decrypt(() => $('agent-id'), agent.agentId);
+  }
+}
+
+/** The two coded lines at the foot of a real passport, made from this agent's own details. */
+function machineZone(agent) {
+  const code = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, '<');
+  const line = (text) => text.padEnd(32, '<').slice(0, 32);
+  return `${line(`P<${code(agent.ownerName)}<<${code(agent.name)}`)}\n${line(code(agent.agentId.slice(6)))}`;
 }
 
 function drawStep(task, step) {
-  const chosen = step.workerName ? `${step.workerName}${step.status === 'done' ? '' : `, ${step.status}`}` : step.unfilled ? 'Nobody available' : 'Waiting';
+  const chosen = step.workerName ? `${step.workerName}${step.status === 'done' ? ', done' : `, ${step.status}`}` : step.unfilled ? 'Nobody available' : 'Waiting';
   return h('li', { class: `step ${step.status}` },
-    h('h4', {}, STEP_NAMES[step.skill]), h('p', {}, chosen),
+    h('h3', {}, STEP_NAMES[step.skill]), h('p', {}, chosen),
     step.ranking.length > 0 && disclosure(`rank-${task.id}-${step.skill}`, step.workerName ? `Why ${step.workerName}?` : 'Who was considered?',
       h('ol', { class: 'ranking' }, step.ranking.map((c) => h('li', {}, h('strong', {}, `${c.name}: ${c.eligible ? c.score : 'not eligible'}`), ` ${c.reason}`)))));
 }
@@ -169,16 +186,20 @@ function drawTask() {
 }
 
 function drawLog() {
+  const previous = lastSeq;
+  lastSeq = state.events.at(-1)?.seq ?? 0;
   const kindOf = (type) => (/rejected|refused|offence|unfilled/.test(type) ? 'warn' : '');
   fill('log', state.events.toReversed().map((e) =>
-    h('li', { class: kindOf(e.type) }, h('time', { datetime: new Date(e.at).toISOString() }, new Date(e.at).toLocaleTimeString('en-GB')), h('span', {}, e.why))));
+    h('li', { class: `${kindOf(e.type)}${previous !== null && e.seq > previous ? ' new' : ''}` }, h('time', { datetime: new Date(e.at).toISOString() }, new Date(e.at).toLocaleTimeString('en-GB')), h('span', {}, e.why))));
 }
 
 function draw() {
   const focused = document.activeElement?.id;
   drawHeader();
   drawRuns();
-  drawPassport();
+  drawPassport(); // Picks the selected agent, so it comes before the map and list.
+  if (state.agents.length) fill('map', drawMap(state, selectedId, (id) => { selectedId = id; draw(); }));
+  else fill('map', h('p', { class: 'quiet' }, 'The network is empty. Run a scenario and watch agents join and find each other.'));
   drawAgents();
   drawTask();
   drawLog();
@@ -202,5 +223,6 @@ async function refresh() {
 
 $('stop').addEventListener('click', () => (state.stopped ? operate('resume-all', null, 'Resumed from the web page') : operate('stop-all', null, 'Stopped from the web page')));
 if (!token) notify('You are viewing only. To run scenarios and control agents, open the operator link printed in the terminal.');
+followPointer();
 await refresh();
 setInterval(refresh, 700);

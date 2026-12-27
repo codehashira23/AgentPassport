@@ -1,0 +1,71 @@
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+a { color: var(--gold); text-underline-offset: 0.2em; }
+a:hover { color: var(--text); }
+.top .brand { color: var(--text); font: 600 1.25rem/1.4 var(--heading); letter-spacing: -0.02em; }
+.layout { display: grid; grid-template-columns: 13rem minmax(0, 60rem); gap: 3.5rem; justify-content: center; padding: 2.5rem 1.5rem 5rem; }
+nav ul { position: sticky; top: 6rem; }
+nav a { display: block; padding: 0.375rem 0; color: var(--soft); text-decoration: none; }
+nav a:hover { color: var(--text); text-decoration: underline; }
+article h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+article .lead { margin-top: 1rem; font-size: 1.3125rem; color: var(--text); }
+article section { margin-top: 4rem; }
+article h2 { margin-bottom: 0.625rem; font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; }
+article p, .rules, .choices { max-width: 68ch; }
+article section > * + p { margin-top: 1rem; }
+code { font: 0.875em var(--data); color: var(--gold); }
+
+figure { margin: 1.5rem 0; }
+figcaption { margin-top: 0.75rem; max-width: 68ch; color: var(--soft); }
+.scroll { padding: 1rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.scroll svg { display: block; width: 100%; min-width: 50rem; height: auto; }
+svg text { fill: var(--soft); font: 14.5px var(--body); text-anchor: middle; }
+svg .start { text-anchor: start; }
+svg .name { fill: var(--text); font: 600 16px var(--heading); }
+svg .label { font: 500 12px var(--data); }
+svg .gold-text { fill: var(--gold); }
+svg g rect { fill: var(--raised); stroke: #4a608a; stroke-width: 1.25; }
+svg .outside rect { fill: var(--night); }
+svg .store rect { fill: var(--night); stroke-dasharray: 5 4; }
+svg .focal rect { stroke: var(--gold); stroke-width: 2; }
+svg .good-box rect { stroke: var(--green); }
+svg .end-box rect { stroke: var(--red); }
+.zone { fill: #17243b; stroke: var(--line); }
+.zone-name { fill: var(--text); font: 600 18px var(--heading); text-anchor: start; }
+svg .wire { fill: none; stroke: #8ba0c2; stroke-width: 1.75; }
+svg .reply { stroke-dasharray: 5 4; }
+svg .wire.gold { stroke: var(--gold); }
+marker path { fill: #8ba0c2; }
+marker .gold-fill { fill: var(--gold); }
+.life { stroke: var(--line); stroke-dasharray: 4 5; }
+.busy { fill: #4a608a; }
+.start-dot { fill: #8ba0c2; }
+
+.rules { display: grid; gap: 0.375rem; margin-top: 0.75rem; padding-left: 1.25rem; list-style: disc; }
+.rules ::marker { color: var(--gold); }
+.formula { margin: 1.5rem 0; font: 500 clamp(1rem, 3.4vw, 1.375rem)/1.4 var(--data); color: var(--gold); }
+.scores { max-width: 32rem; }
+.scores td:last-child { font-family: var(--data); }
+article td:last-child { white-space: normal; font-weight: inherit; }
+.choices { display: block; }
+.choices dt { margin-top: 1.25rem; color: var(--text); font: 600 1.0625rem/1.4 var(--heading); }
+.choices dd { color: var(--soft); }
+
+@media (max-width: 64rem) {
+  .layout { grid-template-columns: minmax(0, 60rem); gap: 2rem; padding-top: 1.5rem; }
+  nav ul { position: static; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  nav a { padding: 0.625rem 0; }
+}
+@media (max-width: 52rem) {
+  .layout { padding-inline: 1rem; }
+  .top .brand { order: 0; flex: 1; }
+  .scores tr { display: flex; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  body { --night: #fff; --panel: #fff; --raised: #f3f5f9; --text: #111b2c; --soft: #3c4a62; --gold: #765400; --line: #b8c2d3; }
+  .zone { fill: #fafbfd; }
+  nav, .top { display: none; }
+  .layout { display: block; padding: 0; }
+  figure { break-inside: avoid; }
+  .scroll svg { min-width: 0; }
+}

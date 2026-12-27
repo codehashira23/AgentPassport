@@ -1,0 +1,71 @@
+import { inStep, rollingScore } from './effects.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const WIDTH = 800;
+const HEIGHT = 440;
+const CENTRE = { x: WIDTH / 2, y: HEIGHT / 2 - 12 };
+const VERBS = { research: '1 Research', quiz: '2 Write quiz', check: '3 Check quiz' };
+const drawnLinks = new Set();
+
+function s(tag, attributes = {}, ...children) {
+  const element = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  element.append(...children.filter((child) => child != null));
+  return element;
+}
+
+/** Agents sit on an oval around the client, in joining order, starting top left. */
+function layout(agents) {
+  return new Map(agents.map((agent, i) => {
+    const angle = -Math.PI * 0.8 + (2 * Math.PI * i) / agents.length;
+    return [agent.agentId, { x: CENTRE.x + 285 * Math.cos(angle), y: CENTRE.y + 140 * Math.sin(angle) }];
+  }));
+}
+
+/** A curved line that stops at the edge of each circle. */
+function link(task, step, from, to) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const unit = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+  const a = { x: from.x + unit.x * 40, y: from.y + unit.y * 40 };
+  const b = { x: to.x - unit.x * 44, y: to.y - unit.y * 44 };
+  const bend = { x: (a.x + b.x) / 2 - unit.y * 34, y: (a.y + b.y) / 2 + unit.x * 34 };
+  const middle = { x: (a.x + 2 * bend.x + b.x) / 4, y: (a.y + 2 * bend.y + b.y) / 4 };
+  const path = `M${a.x} ${a.y} Q${bend.x} ${bend.y} ${b.x} ${b.y}`;
+  const key = `${task.id}:${step.skill}:${step.workerId}`;
+  const isNew = !drawnLinks.has(key);
+  drawnLinks.add(key);
+  const active = step.status !== 'done' && task.status === 'open';
+  return s('g', { class: `link ${step.status} ${step.hiredBy}${isNew ? ' new' : ''}` },
+    s('path', { d: path, class: 'wire', pathLength: 100 }),
+    active ? inStep(s('path', { d: path, class: 'pulse', pathLength: 100 }), 1400) : null,
+    s('text', { x: middle.x, y: middle.y + 4, 'text-anchor': 'middle' }, VERBS[step.skill]));
+}
+
+function node(agent, at, selected, onSelect) {
+  const { agentId: id, name, status, pausedBy, reputation } = agent;
+  const accused = reputation.statement.some((line) => line.weight < 0);
+  const group = s('g', { class: `node ${status}${accused ? ' accused' : ''}${selected ? ' selected' : ''}`, transform: `translate(${at.x} ${at.y})` },
+    s('circle', { r: 34, class: 'body' }),
+    s('circle', { r: 34, class: 'ring', pathLength: 100, 'stroke-dasharray': `${reputation.overall} 100`, transform: 'rotate(-90)' }),
+    s('text', { class: 'value', y: 6, 'text-anchor': 'middle', 'data-score': id }, rollingScore(id, reputation.overall)),
+    s('text', { class: 'name', y: 56, 'text-anchor': 'middle' }, name),
+    status === 'active' ? null : s('text', { class: 'flag', y: 73, 'text-anchor': 'middle' }, pausedBy === 'network' ? 'paused by the network' : status));
+  group.addEventListener('click', () => onSelect(id));
+  return group;
+}
+
+/** The network as a picture. The agent list next to it offers the same information and controls as text. */
+export function drawMap(state, selectedId, onSelect) {
+  const places = layout(state.agents);
+  const task = state.tasks.at(-1);
+  const steps = task ? task.steps.filter((step) => step.workerId) : [];
+  const client = task && s('g', { class: 'client', transform: `translate(${CENTRE.x} ${CENTRE.y})` },
+    s('rect', { x: -100, y: -30, width: 200, height: 60, rx: 10 }),
+    s('text', { 'text-anchor': 'middle', y: -7, class: 'role' }, 'Client'),
+    s('text', { 'text-anchor': 'middle', y: 17, class: 'client-name' }, task.clientName));
+  return s('svg', { viewBox: `50 10 ${WIDTH - 100} ${HEIGHT - 20}`, 'aria-hidden': 'true', class: 'map' },
+    s('ellipse', { cx: CENTRE.x, cy: CENTRE.y, rx: 285, ry: 140, class: 'orbit' }),
+    ...steps.map((step) => link(task, step, places.get(step.hirerId) ?? CENTRE, places.get(step.workerId))),
+    client,
+    ...state.agents.map((agent) => node(agent, places.get(agent.agentId), agent.agentId === selectedId, onSelect)));
+}

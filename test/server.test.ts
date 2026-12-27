@@ -41,6 +41,15 @@ test('an outside agent can join and prove a skill over HTTP', async () => {
   assert.deepEqual((await state()).agents[0].verifiedSkills, ['quiz']);
 });
 
+test('every page and its files are served', async () => {
+  const seen = new Set<string>();
+  for (const page of ['/', '/design']) {
+    const html = await (await fetch(base + page)).text();
+    for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) seen.add(path);
+  }
+  for (const path of seen) assert.equal((await fetch(base + path)).status, 200, path);
+});
+
 test('operator actions need the token', async () => {
   for (const path of ['/api/operator', '/api/run']) {
     assert.equal((await post(path, { action: 'stop-all', name: 'teamwork', reason: 'test' })).status, 401);
