@@ -30,6 +30,8 @@ export interface AppOptions {
   operatorToken: string;
   /** Milliseconds between agent actions, so people can follow along. */
   delay: number;
+  /** Name of the model the agents think with, or null when they follow fixed rules. */
+  model?: string | null;
   think?: Think;
 }
 
@@ -63,7 +65,7 @@ async function readJson(request: IncomingMessage): Promise<any> {
   }
 }
 
-export function createApp({ dataDir, operatorToken, delay, think }: AppOptions): Server {
+export function createApp({ dataDir, operatorToken, delay, think, model = null }: AppOptions): Server {
   const hubKeys = loadHubKeys(dataDir);
   let run: Run = { name: null, running: false, report: null, error: null };
   let abort = new AbortController();
@@ -113,7 +115,7 @@ export function createApp({ dataDir, operatorToken, delay, think }: AppOptions):
 
   async function route(request: IncomingMessage, path: string): Promise<unknown> {
     const endpoint = `${request.method} ${path}`;
-    if (endpoint === 'GET /api/state') return { run, ...network.snapshot() };
+    if (endpoint === 'GET /api/state') return { run, model, ...network.snapshot() };
     // Open to any agent or owner: the signature is the login.
     if (endpoint === 'POST /api/message') return { result: network.handle(await readJson(request)) };
     if (endpoint === 'POST /api/operator') {

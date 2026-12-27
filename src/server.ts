@@ -5,7 +5,7 @@ import { ollamaThink } from './skills.ts';
 const port = Number(process.env.PORT ?? 3000);
 const model = process.env.OLLAMA_MODEL;
 const operatorToken = randomBytes(24).toString('base64url');
-const server = createApp({ dataDir: 'data', operatorToken, delay: Number(process.env.STEP_DELAY_MS ?? 900), think: model ? ollamaThink(model) : undefined });
+const server = createApp({ dataDir: 'data', operatorToken, delay: Number(process.env.STEP_DELAY_MS ?? 900), model, think: model ? ollamaThink(model) : undefined });
 
 server.on('error', (error: NodeJS.ErrnoException) => {
   console.error(error.code === 'EADDRINUSE' ? `Port ${port} is in use. Set PORT to another number.` : error.message);

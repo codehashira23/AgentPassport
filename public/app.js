@@ -79,6 +79,7 @@ function drawHeader() {
   const { run, stopped } = state;
   const running = run.running ? `Running: ${RUNS[run.name]}` : run.name ? `Finished: ${RUNS[run.name]}` : 'Ready';
   $('status').textContent = stopped ? 'Everyone is stopped' : running;
+  $('brain').textContent = state.model ? `AI model: ${state.model}` : 'Agents follow fixed scripts';
   $('stop').textContent = stopped ? 'Resume everyone' : 'Stop everyone';
   $('stop').className = stopped ? '' : 'danger';
   $('stop').disabled = !token || !state.agents.some((a) => (stopped ? a.pausedBy === 'stop-all' : a.status === 'active'));

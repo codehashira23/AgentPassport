@@ -45,6 +45,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1.25rem; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--night); }
 .top p { flex: 1; color: var(--soft); }
+#brain { flex: none; }
 .top a { color: var(--gold); text-underline-offset: 0.2em; }
 .notice { padding: 0.625rem 1.5rem; background: var(--gold); color: #2c2002; }
 
