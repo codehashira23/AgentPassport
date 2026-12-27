@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentPassport</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' width='12' height='16' rx='2' fill='%2314403a'/%3E%3Ccircle cx='8' cy='7' r='3' fill='none' stroke='%23e6f0e4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>AgentPassport</h1>
+    <p id="status" role="status"></p>
+    <button id="stop" class="danger" type="button">Stop everyone</button>
+  </header>
+  <p id="notice" class="notice" role="alert" hidden></p>
+  <main>
+    <section class="runs" aria-labelledby="runs-title">
+      <h2 id="runs-title">Run a scenario</h2>
+      <div id="run-buttons" class="run-buttons"></div>
+      <div id="report"></div>
+    </section>
+    <section class="agents" aria-labelledby="agents-title">
+      <h2 id="agents-title">Agents</h2>
+      <div id="agents"></div>
+    </section>
+    <section class="detail" aria-labelledby="passport-title">
+      <h2 id="passport-title">Passport</h2>
+      <div id="passport"></div>
+    </section>
+    <section class="task" aria-labelledby="task-title">
+      <h2 id="task-title">Task</h2>
+      <div id="task"></div>
+    </section>
+    <section class="log" aria-labelledby="log-title">
+      <h2 id="log-title">What happened and why</h2>
+      <ol id="log" tabindex="0" aria-labelledby="log-title"></ol>
+    </section>
+  </main>
+  <dialog id="kill-dialog" aria-labelledby="kill-title">
+    <form method="dialog">
+      <h2 id="kill-title"></h2>
+      <p>This is permanent. Its open work goes to another agent, and its history stays visible.</p>
+      <label for="kill-reason">Reason</label>
+      <input id="kill-reason" required minlength="3" maxlength="200" autocomplete="off">
+      <div class="actions">
+        <button value="cancel" formnovalidate>Keep agent</button>
+        <button value="kill" class="danger">Kill agent</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
