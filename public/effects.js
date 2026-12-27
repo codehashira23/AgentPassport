@@ -48,14 +48,21 @@ export function decrypt(find, text) {
   requestAnimationFrame(frame);
 }
 
-/** A soft light that follows the pointer across any element with the "spotlight" class. */
+/**
+ * Tell any element with the "spotlight" class where the pointer is, for its light and tilt.
+ * The values go on the parent, because the element itself may be redrawn at any moment.
+ */
 export function followPointer() {
   document.addEventListener('pointermove', (event) => {
     const card = event.target.closest?.('.spotlight');
     if (!card) return;
     const box = card.getBoundingClientRect();
-    card.style.setProperty('--x', `${event.clientX - box.left}px`);
-    card.style.setProperty('--y', `${event.clientY - box.top}px`);
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const { style } = card.parentElement;
+    style.setProperty('--x', `${x}px`);
+    style.setProperty('--y', `${y}px`);
+    style.setProperty('--turn-x', x / box.width - 0.5);
+    style.setProperty('--turn-y', y / box.height - 0.5);
   }, { passive: true });
 }
 

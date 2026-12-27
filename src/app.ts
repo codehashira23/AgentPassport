@@ -16,6 +16,7 @@ const FILES: Record<string, [file: string, type: string]> = {
   '/design': ['design.html', 'text/html; charset=utf-8'],
   '/design.css': ['design.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/bots.js': ['bots.js', 'text/javascript; charset=utf-8'],
   '/effects.js': ['effects.js', 'text/javascript; charset=utf-8'],
   '/map.js': ['map.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],

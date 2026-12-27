@@ -24,8 +24,8 @@ export class World {
   }
 
   /** A pause between actions, so people can follow a live run and step in. */
-  async beat(): Promise<void> {
-    if (this.#delay) await sleep(this.#delay, undefined, { signal: this.#signal });
+  async beat(count = 1): Promise<void> {
+    if (this.#delay) await sleep(this.#delay * count, undefined, { signal: this.#signal });
   }
 
   send = (envelope: unknown) => this.network.handle(envelope);
@@ -76,7 +76,8 @@ export class World {
       try {
         if (!(await agent.act())) continue;
         progress = true;
-        await this.beat();
+        // Real work takes longer than a message, so people can see it and step in.
+        await this.beat(current().steps.some((s) => s.status === 'accepted') ? 3 : 1);
       } catch (error) {
         if (!(error instanceof Refusal)) throw error; // Paused or killed: others may still act.
       }

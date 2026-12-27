@@ -62,4 +62,4 @@ Send signed messages to `POST /api/message`. `src/clients.ts` is a working clien
 | `src/scenarios.ts` | Teamwork and the three attacks |
 | `src/persistence.ts` | Log files and the hub key, kept in `data/` |
 | `src/app.ts`, `src/server.ts` | Web server |
-| `public/app.js`, `public/map.js`, `public/effects.js` | Page, live network map and motion |
+| `public/app.js`, `public/map.js`, `public/bots.js`, `public/effects.js` | Page, live network map, robot faces and motion |

@@ -47,6 +47,7 @@ test('every page and its files are served', async () => {
     const html = await (await fetch(base + page)).text();
     for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) seen.add(path);
   }
+  for (const file of ['map', 'bots', 'effects']) seen.add(`/${file}.js`);
   for (const path of seen) assert.equal((await fetch(base + path)).status, 200, path);
 });
 

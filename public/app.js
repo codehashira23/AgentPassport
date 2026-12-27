@@ -1,3 +1,4 @@
+import { botPicture, colourOf } from './bots.js';
 import { decrypt, followPointer, inStep, rollingScore } from './effects.js';
 import { drawMap } from './map.js';
 
@@ -108,7 +109,7 @@ function drawAgents() {
     const label = status === 'paused' && pausedBy === 'network' ? 'paused by the network' : status;
     return h('li', { class: id === selectedId ? 'selected' : '' },
       h('button', { id: `open-${id}`, type: 'button', class: 'pick', 'aria-pressed': String(id === selectedId), onclick: () => { selectedId = id; draw(); } },
-        h('strong', {}, name), h('span', { class: `state ${status}` }, label), h('span', { class: 'score', 'data-score': id }, rollingScore(id, agent.reputation.overall))),
+        botPicture(agent, state.tasks), h('strong', {}, name), h('span', { class: `state ${status}` }, label), h('span', { class: 'score', 'data-score': id }, rollingScore(id, agent.reputation.overall))),
       status !== 'killed' && h('div', { class: 'actions' },
         status === 'active'
           ? h('button', { id: `toggle-${id}`, type: 'button', disabled: !token, 'aria-label': `Pause ${name}`, onclick: () => operate('pause', id, 'Paused from the web page') }, 'Pause')
@@ -122,17 +123,19 @@ function drawPassport() {
   if (!agent) return fill('passport', h('p', { class: 'quiet' }, 'Choose an agent to see its passport.'));
   selectedId = agent.agentId;
   const { reputation, reviews } = agent;
-  const skills = agent.skills.map((s) => (agent.verifiedSkills.includes(s) ? `${s} (tested, ${reputation.bySkill[s]})` : `${s} (not tested)`)).join(', ');
   const owner = state.owners.find((o) => o.id === agent.ownerId);
   const row = (term, value, className) => [h('dt', {}, term), h('dd', { class: className }, value)];
-  fill('passport',
-    h('div', { class: 'passport spotlight' },
-      h('div', { class: 'who' }, h('h3', {}, agent.name), h('p', { class: 'big-score' }, h('span', { 'data-score': agent.agentId }, rollingScore(agent.agentId, reputation.overall)), h('small', {}, ' of 100'))),
+  const card = h('div', { class: `passport spotlight ${agent.status}` },
+      h('div', { class: 'who' }, h('h3', {}, agent.name),
+        h('p', { class: 'big-score' }, h('small', {}, 'Trust '), h('span', { 'data-score': agent.agentId }, rollingScore(agent.agentId, reputation.overall)))),
+      h('div', { class: 'art' }, botPicture(agent, state.tasks), h('p', { class: `state ${agent.status}` }, agent.status)),
+      h('ul', { class: 'moves', 'aria-label': 'Skills' }, agent.skills.map((skill) => {
+        const tested = agent.verifiedSkills.includes(skill);
+        return h('li', {}, h('strong', {}, STEP_NAMES[skill]), h('small', {}, tested ? 'Skill test passed' : 'Not tested yet'), h('span', {}, tested ? String(reputation.bySkill[skill]) : '–'));
+      })),
       h('dl', {},
         row('Owner', `${agent.ownerName} (${owner.established ? 'established' : 'new'})`),
-        row('Can do', skills),
         row('Allowed to', agent.permissions.join(', ') || 'nothing'),
-        row('Status', agent.status),
         h('dt', {}, 'ID'), h('dd', { id: 'agent-id', class: 'id', 'data-text': agent.agentId }, agent.agentId)),
       !owner.established && h('button', { id: `vouch-${owner.id}`, type: 'button', disabled: !token, onclick: () => operate('vouch', owner.id, 'Vouched from the web page') }, `Vouch for ${owner.name}`),
       h('h4', {}, 'Reputation stamps'),
@@ -148,7 +151,9 @@ function drawPassport() {
         : h('p', { class: 'quiet' }, 'No stamps yet. Every new agent starts at 20.'),
       reviews.length > 0 && disclosure(`reviews-${agent.agentId}`, `${reviews.length} reviews (opinions only, never counted)`,
         h('ul', {}, reviews.map((r) => h('li', {}, `${r.stars} of 5 from ${r.reviewer}: ${r.text}`)))),
-      h('p', { class: 'machine-zone', 'aria-hidden': 'true' }, machineZone(agent))));
+      h('p', { class: 'machine-zone', 'aria-hidden': 'true' }, machineZone(agent)));
+  card.style.setProperty('--tone', colourOf(agent));
+  fill('passport', card);
   if (decryptedId !== agent.agentId) {
     decryptedId = agent.agentId;
     decrypt(() => $('agent-id'), agent.agentId);
