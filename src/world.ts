@@ -7,6 +7,8 @@ import type { Think } from './skills.ts';
 import type { Skill, Task } from './types.ts';
 
 const MAX_PAUSED_WAIT_MS = 15 * 60_000;
+/** How long an outside agent has to hire the next partner before the client does it. */
+const GUEST_HIRING_MS = 60_000;
 
 /** A network plus the demo clients that live in this process. */
 export class World {
@@ -40,11 +42,27 @@ export class World {
   async addAgent(owner: OwnerClient, name: string, skills: Skill[], think = this.#think): Promise<AgentClient> {
     const agent = new AgentClient({ name, skills, permissions: skills.map((s) => PERMISSION_FOR[s]), think }, this.send);
     await agent.join(owner);
-    await agent.proveSkills();
+    try {
+      await agent.proveSkills();
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error; // Paused or killed during its test: it stays untested.
+    }
     this.agents.push(agent);
     await this.beat();
     return agent;
   }
+
+  /** Wait for something outside this process to happen. Returns false if it never does. */
+  async waitFor(done: () => boolean, limitMs: number): Promise<boolean> {
+    for (let waited = 0; !done(); waited += this.#delay) {
+      if (!this.#delay || waited >= limitMs) return false;
+      await this.beat();
+    }
+    return true;
+  }
+
+  /** Agents that joined from elsewhere, for example over MCP. */
+  isGuest = (agentId: string) => !this.agents.some((a) => a.id === agentId);
 
   /** Post a task, then let the agents run until it is done or nobody can continue. */
   async runTask(client: OwnerClient, task: { title: string; lesson: string; directAgentId?: string }): Promise<Task> {
@@ -57,6 +75,9 @@ export class World {
     while (current().status === 'open') {
       if (await this.#round(current)) {
         waited = 0;
+      } else if (this.#delay && this.#guestsTurn(current(), waited)) {
+        waited += this.#delay;
+        await this.beat();
       } else if (await this.#clientStepsIn(client, current())) {
         await this.beat();
       } else if (this.#delay && this.#pausedByPerson() && waited < MAX_PAUSED_WAIT_MS) {
@@ -83,6 +104,15 @@ export class World {
       }
     }
     return progress;
+  }
+
+  /** A guest holding a job is limited by the hub's own step timeout, so waiting here always ends. */
+  #guestsTurn(task: Task, waited: number): boolean {
+    const index = task.steps.findIndex((s) => s.status !== 'done');
+    if (task.status !== 'open' || index < 0) return false;
+    const { workerId } = task.steps[index];
+    const id = workerId ?? (waited < GUEST_HIRING_MS ? task.steps[index - 1]?.workerId : null);
+    return Boolean(id) && this.isGuest(id!) && this.network.agents.get(id!)!.status === 'active';
   }
 
   /** If the agent that should hire next was paused or killed, the client restarts the chain. */

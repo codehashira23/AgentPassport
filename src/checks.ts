@@ -7,6 +7,7 @@ export const PERMISSION_FOR: Record<Skill, string> = {
   check: 'read:quiz',
 };
 export const BLANK = '____';
+export const MAX_TEST_ATTEMPTS = 3;
 const MIN_FACTS = 4;
 
 export interface StepInput {
@@ -62,7 +63,9 @@ function checkQuiz(output: unknown, facts: Fact[]): string[] {
     const options = q.options as string[];
     if (hasDuplicates(options)) return [`${label} repeats an option`];
     if (q.prompt !== blankOut(fact)) return [`${label} does not match fact ${i + 1}`];
-    if (options[q.answer as number] !== fact.term) return [`${label} marks the wrong answer as correct`];
+    const marked = options[q.answer as number];
+    if (marked !== fact.term && marked?.toLowerCase() === fact.term.toLowerCase()) return [`${label} must spell "${fact.term}" with the same capital letters as the fact`];
+    if (marked !== fact.term) return [`${label} marks the wrong answer as correct`];
     return [];
   });
 }

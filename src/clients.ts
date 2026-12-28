@@ -1,3 +1,4 @@
+import { MAX_TEST_ATTEMPTS } from './checks.ts';
 import { agentIdOf, createEnvelope, createKeys, ownerIdOf, signData } from './identity.ts';
 import type { InboxItem } from './network.ts';
 import type { Think } from './skills.ts';
@@ -73,8 +74,13 @@ export class AgentClient extends Client {
 
   async proveSkills(): Promise<void> {
     for (const skill of this.#options.skills) {
-      const { testId, input } = await this.request('request-test', { skill });
-      await this.request('answer-test', { testId, output: await this.think(skill, input) });
+      let problems: string[] | undefined;
+      for (let attempt = 1; attempt <= MAX_TEST_ATTEMPTS; attempt++) {
+        const { testId, input } = await this.request('request-test', { skill });
+        const result = await this.request('answer-test', { testId, output: await this.think(skill, input, problems) });
+        if (result.passed) break;
+        problems = result.problems; // Learn from the reasons, as a person would.
+      }
     }
   }
 

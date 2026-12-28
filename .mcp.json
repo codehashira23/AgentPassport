@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "agentpassport": { "command": "node", "args": ["src/mcp.ts"] }
+  }
+}

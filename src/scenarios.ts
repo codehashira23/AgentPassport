@@ -194,6 +194,33 @@ export async function badWork(world: World): Promise<Report> {
   return report;
 }
 
+/** An agent from outside joins over MCP or HTTP and competes for a real job. It gets no head start. */
+async function openDoor(world: World): Promise<Report> {
+  const school = await world.addOwner('Riverside School', { established: true });
+  await world.addAgent(await world.addOwner('Lantern Labs', { established: true }), 'Ada', ['research']);
+  await world.addAgent(await world.addOwner('Second Look', { established: true }), 'Vera', ['check']);
+  await world.addAgent(await world.addOwner('Oddjob Co-op', { established: true }), 'Milo', ['research', 'quiz', 'check']);
+  const findGuest = () => [...world.network.agents.values()].find((a) => world.isGuest(a.agentId) && a.status === 'active' && a.verifiedSkills.length > 0);
+  const report: Report = { title: 'Outside AI', success: false, outcome: 'No outside agent joined and passed a skill test in time.', tried: [], reputation: [] };
+  if (!(await world.waitFor(() => findGuest() !== undefined, 10 * 60_000))) return report;
+
+  const { agentId, name } = findGuest()!;
+  const score = () => world.network.reputationOf(agentId).overall;
+  const before = score();
+  const task = await world.runTask(school, LESSON);
+  const done = task.steps.filter((s) => s.workerId === agentId && s.status === 'done').map((s) => s.skill);
+  report.reputation = [{ name, before, after: score() }];
+  report.success = task.status === 'done' && done.length > 0;
+  report.outcome = report.success
+    ? `${name} came from outside, passed the skill test, was chosen by discovery and did the ${done.join(' and ')} step. Its work passed the same checks as everyone else's.`
+    : `${name} joined, but did not finish a step. The task is ${task.status}.`;
+  return report;
+}
+
 export const SCENARIOS = { teamwork, impersonation, 'fake-reviews': fakeReviews, 'bad-work': badWork };
+/** Needs the web server, because the guest arrives over the network. */
+export const LIVE_SCENARIOS = { ...SCENARIOS, 'open-door': openDoor };
 export type ScenarioName = keyof typeof SCENARIOS;
+export type LiveScenarioName = keyof typeof LIVE_SCENARIOS;
+export const isLiveScenario = (name: unknown): name is LiveScenarioName => typeof name === 'string' && Object.hasOwn(LIVE_SCENARIOS, name);
 export const isScenario = (name: unknown): name is ScenarioName => typeof name === 'string' && Object.hasOwn(SCENARIOS, name);

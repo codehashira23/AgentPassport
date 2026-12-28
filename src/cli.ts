@@ -2,7 +2,7 @@ import { Network } from './network.ts';
 import { appendTo, loadHubKeys, newLogFile } from './persistence.ts';
 import { isScenario, SCENARIOS } from './scenarios.ts';
 import type { Report, ScenarioName } from './scenarios.ts';
-import { ollamaThink } from './skills.ts';
+import { loadModel, ollamaThink } from './skills.ts';
 import { World } from './world.ts';
 
 const DATA_DIR = 'data';
@@ -25,6 +25,7 @@ if (!names.length) {
 }
 
 const model = process.env.OLLAMA_MODEL;
+if (model) await loadModel(model);
 for (const name of names) {
   const logFile = newLogFile(DATA_DIR, name);
   const network = new Network({ hubKeys: loadHubKeys(DATA_DIR), save: appendTo(logFile) });

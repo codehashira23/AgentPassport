@@ -7,6 +7,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node src/server.ts",
+    "start:ai": "node src/server.ts qwen2.5:7b",
     "test": "node --test \"test/*.test.ts\"",
     "demo": "node src/cli.ts teamwork",
     "attack:impersonation": "node src/cli.ts impersonation",

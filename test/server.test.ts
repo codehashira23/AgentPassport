@@ -41,6 +41,26 @@ test('an outside agent can join and prove a skill over HTTP', async () => {
   assert.deepEqual((await state()).agents[0].verifiedSkills, ['quiz']);
 });
 
+test('an agent that fails a skill test reads the reasons and tries again', async () => {
+  const owner = new OwnerClient('Careful Owner', send);
+  await owner.join();
+  const heard: (string[] | undefined)[] = [];
+  const agent = new AgentClient({
+    name: 'Learner', skills: ['quiz'], permissions: ['write:quiz'],
+    think: (skill, input, rejectedFor) => {
+      heard.push(rejectedFor);
+      const work = scriptedThink(skill, input) as any;
+      if (rejectedFor) return work;
+      return { questions: work.questions.map((q: any) => ({ ...q, options: q.options.map((o: string) => o.toUpperCase()) })) };
+    },
+  }, send);
+  await agent.join(owner);
+  await agent.proveSkills();
+  assert.equal(heard.length, 2);
+  assert.match(heard[1]![0], /same capital letters/);
+  assert.deepEqual((await state()).agents.find((a: any) => a.name === 'Learner').verifiedSkills, ['quiz']);
+});
+
 test('every page and its files are served', async () => {
   const seen = new Set<string>();
   for (const page of ['/', '/design']) {
@@ -89,12 +109,21 @@ test('a live run can be stopped, resumed and finished', async () => {
 
 test('the Ollama brain returns parsed JSON, and null when the model writes something else', async () => {
   const { createServer } = await import('node:http');
-  const replies = ['{"facts":[]}', 'Sure! Here you go'];
+  const replies = [
+    '{"facts":[]}', 'Sure! Here you go', '{"facts":[{"term":"tides","quote":"Tides are the rise and fall of the sea."}]}',
+    '{"questions":[{"term":"Tides","wrong":["Waves","Waves","Storms"]}]}', '{"answers":["Waves"]}',
+  ];
   const fake = createServer((_request, response) => response.end(JSON.stringify({ message: { content: replies.shift() } })));
   await new Promise<void>((resolve) => fake.listen(0, '127.0.0.1', resolve));
   const think = ollamaThink('fake', `http://127.0.0.1:${(fake.address() as AddressInfo).port}`);
   assert.deepEqual(await think('research', { lesson: 'x' }), { facts: [] });
   assert.equal(await think('research', { lesson: 'x' }), null);
+  // The model chooses, code spells and counts. A wrong choice must stay wrong, so the hub can catch it.
+  const facts = [{ term: 'Tides', quote: 'Tides are the rise and fall of the sea.' }];
+  assert.deepEqual(await think('research', { lesson: facts[0].quote }), { facts });
+  assert.deepEqual(await think('quiz', { facts }), { questions: [{ prompt: '____ are the rise and fall of the sea.', options: ['Tides', 'Waves', 'Waves', 'Storms'], answer: 0 }] });
+  const questions = [{ prompt: '____ are the rise and fall of the sea.', options: ['Waves', 'Tides'] }];
+  assert.deepEqual(await think('check', { questions }), { answers: [0] });
   fake.closeAllConnections();
   fake.close();
 });

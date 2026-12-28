@@ -5,8 +5,8 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { sha256 } from './identity.ts';
 import { Network, Refusal } from './network.ts';
 import { appendTo, latestLogFile, loadHubKeys, newLogFile, readLog } from './persistence.ts';
-import { isScenario, SCENARIOS } from './scenarios.ts';
-import type { Report, ScenarioName } from './scenarios.ts';
+import { isLiveScenario, LIVE_SCENARIOS } from './scenarios.ts';
+import type { Report, LiveScenarioName } from './scenarios.ts';
 import type { Think } from './skills.ts';
 import { World } from './world.ts';
 
@@ -36,7 +36,7 @@ export interface AppOptions {
 }
 
 interface Run {
-  name: ScenarioName | null;
+  name: LiveScenarioName | null;
   running: boolean;
   report: Report | null;
   error: string | null;
@@ -79,13 +79,13 @@ export function createApp({ dataDir, operatorToken, delay, think, model = null }
   }
 
   /** Each run starts a fresh network, so its results can be repeated. Earlier logs are kept. */
-  function start(name: ScenarioName): void {
+  function start(name: LiveScenarioName): void {
     abort.abort();
     abort = new AbortController();
     network = new Network({ hubKeys, save: appendTo(newLogFile(dataDir, name)) });
     const current: Run = { name, running: true, report: null, error: null };
     run = current;
-    SCENARIOS[name](new World(network, { think, delay, signal: abort.signal }))
+    LIVE_SCENARIOS[name](new World(network, { think, delay, signal: abort.signal }))
       .then((report) => { current.report = report; })
       .catch((error) => {
         if (error.name === 'AbortError') return; // Replaced by a newer run.
@@ -126,7 +126,7 @@ export function createApp({ dataDir, operatorToken, delay, think, model = null }
     if (endpoint === 'POST /api/run') {
       requireOperator(request);
       const name = (await readJson(request))?.name;
-      if (!isScenario(name)) throw new HttpError(400, 'Unknown scenario');
+      if (!isLiveScenario(name)) throw new HttpError(400, 'Unknown scenario');
       start(name);
       return { ok: true };
     }

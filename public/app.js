@@ -7,6 +7,7 @@ const RUNS = {
   impersonation: 'Attack: impersonation',
   'fake-reviews': 'Attack: fake reviews',
   'bad-work': 'Attack: bad work',
+  'open-door': 'Invite an outside AI',
 };
 const STEP_NAMES = { research: 'Research', quiz: 'Write quiz', check: 'Check quiz' };
 const $ = (id) => document.getElementById(id);
@@ -91,7 +92,8 @@ function drawRuns() {
   const { report, error } = state.run;
   if (error) return fill('report', h('p', { class: 'verdict bad' }, `The run stopped: ${error}`));
   if (!report) {
-    const hint = state.run.running ? 'Agents are working. You can pause, kill or stop them at any point.' : 'Each run starts a fresh network, so the results are the same every time.';
+    const waiting = state.run.name === 'open-door' && !state.tasks.length;
+    const hint = state.run.running && waiting ? 'The door is open for 10 minutes. Connect an AI app over MCP and ask it to join as a quiz writer. The README shows how.' : state.run.running ? 'Agents are working. You can pause, kill or stop them at any point.' : 'Each run starts a fresh network, so the results are the same every time.';
     return fill('report', h('p', { class: 'quiet' }, hint));
   }
   fill('report',

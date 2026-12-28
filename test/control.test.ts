@@ -32,7 +32,10 @@ test('stop all covers agents that join later, and resume all leaves other pauses
   const { world, network, ada, quill } = await setupTeam();
   network.setAgentStatus(ada.id, 'paused', 'single pause');
   network.stopAll('emergency');
-  await assert.rejects(world.addAgent(await world.addOwner('Late', { established: true }), 'Latecomer', ['quiz']), refusedWith('paused'));
+  const late = await world.addAgent(await world.addOwner('Late', { established: true }), 'Latecomer', ['quiz']);
+  assert.equal(network.agents.get(late.id)!.status, 'paused');
+  assert.deepEqual(network.agents.get(late.id)!.verifiedSkills, []);
+  await assert.rejects(late.proveSkills(), refusedWith('paused'));
   network.resumeAll('all clear');
   assert.equal(network.agents.get(quill.id)!.status, 'active');
   assert.equal(network.agents.get(ada.id)!.status, 'paused');

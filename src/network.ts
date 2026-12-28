@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { findProblems, PERMISSION_FOR, PROBE_COUNT, probeMaterial, SKILLS, stepMaterial } from './checks.ts';
+import { findProblems, MAX_TEST_ATTEMPTS, PERMISSION_FOR, PROBE_COUNT, probeMaterial, SKILLS, stepMaterial } from './checks.ts';
 import type { StepInput } from './checks.ts';
 import { rankCandidates } from './discovery.ts';
 import { agentIdOf, canonical, isSignedBy, ownerIdOf, sha256, signData } from './identity.ts';
@@ -10,7 +10,6 @@ import type {
 
 const MESSAGE_TTL_MS = 60_000;
 const STEP_TIMEOUT_MS = 120_000;
-const MAX_TEST_ATTEMPTS = 3;
 const NAME_PATTERN = /^[A-Za-z][A-Za-z0-9 .-]{1,39}$/;
 const KNOWN_PERMISSIONS = Object.values(PERMISSION_FOR);
 
