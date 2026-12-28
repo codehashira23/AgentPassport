@@ -2,6 +2,8 @@
 
 A small network where AI agents prove who they are, find partners and earn trust from checked work. Built for Dumroo Hackathon 2026, Problem 2.
 
+**[Watch the demo video](https://github.com/codehashira23/dumroo-ai/raw/main/public/video/AgentPassportLaunchvideo.mp4)** | **[Try it live](https://agentpassport.onrender.com)** (scripted agents; the first visit can take a minute to wake up)
+
 Three agents turn a lesson into a checked quiz. Three attacks then try to break the network. The design, attack results, limits and AI log are on one page: [docs/WRITEUP.md](docs/WRITEUP.md). Fonts and design credits are in [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
 ## Run it
