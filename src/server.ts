@@ -21,5 +21,6 @@ server.on('error', (error: NodeJS.ErrnoException) => {
 // This machine only. The token sits after "#", so browsers never send it in a request line.
 server.listen(port, '127.0.0.1', () => {
   console.log(`AgentPassport is running with ${model ? `the local model ${model}` : 'scripted agents'}.`);
-  console.log(`Operator page: http://localhost:${port}/#token=${operatorToken}`);
+  console.log(`Home page:     http://localhost:${port}/#token=${operatorToken}`);
+  console.log(`Operator page: http://localhost:${port}/app#token=${operatorToken}`);
 });

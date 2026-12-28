@@ -12,14 +12,19 @@ import { World } from './world.ts';
 
 const MAX_BODY_BYTES = 100_000;
 const FILES: Record<string, [file: string, type: string]> = {
-  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/': ['landing.html', 'text/html; charset=utf-8'],
+  '/app': ['index.html', 'text/html; charset=utf-8'],
   '/design': ['design.html', 'text/html; charset=utf-8'],
   '/design.css': ['design.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/bots.js': ['bots.js', 'text/javascript; charset=utf-8'],
   '/effects.js': ['effects.js', 'text/javascript; charset=utf-8'],
+  '/landing.css': ['landing.css', 'text/css; charset=utf-8'],
+  '/landing.js': ['landing.js', 'text/javascript; charset=utf-8'],
   '/map.js': ['map.js', 'text/javascript; charset=utf-8'],
+  '/particles.js': ['particles.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/token.js': ['token.js', 'text/javascript; charset=utf-8'],
   '/fonts/lexend.woff2': ['fonts/lexend.woff2', 'font/woff2'],
   '/fonts/source-sans-3.woff2': ['fonts/source-sans-3.woff2', 'font/woff2'],
   '/fonts/jetbrains-mono.woff2': ['fonts/jetbrains-mono.woff2', 'font/woff2'],

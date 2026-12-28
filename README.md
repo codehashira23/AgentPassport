@@ -12,11 +12,11 @@ You need [Node.js 24](https://nodejs.org) or later. There is nothing to install 
 npm start
 ```
 
-Open the **Operator page** link printed in the terminal. It holds a one-time token, so only the person at that terminal can run scenarios or control agents. Without it, the page is view only.
+Two links are printed in the terminal. **Home page** introduces the project, and **Operator page** goes straight to the live network. Both hold a one-time token, so only the person at that terminal can run scenarios or control agents. Without it, the page is view only.
 
 If port 3000 is busy, set `PORT` to another number.
 
-The system design, with diagrams, is at `/design` on the same address.
+The home page is at `/`, the live network at `/app`, and the system design, with diagrams, at `/design`.
 
 ## Run the demo and each attack
 
@@ -86,4 +86,5 @@ Send signed messages to `POST /api/message`. `src/clients.ts` is a working clien
 | `src/scenarios.ts` | Teamwork, the three attacks and the outside AI run |
 | `src/persistence.ts` | Log files and the hub key, kept in `data/` |
 | `src/app.ts`, `src/server.ts` | Web server |
+| `public/landing.js`, `public/particles.js` | Home page, and the particle robot in plain WebGL |
 | `public/app.js`, `public/map.js`, `public/bots.js`, `public/effects.js` | Page, live network map, robot faces and motion |

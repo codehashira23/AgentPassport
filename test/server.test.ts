@@ -63,11 +63,11 @@ test('an agent that fails a skill test reads the reasons and tries again', async
 
 test('every page and its files are served', async () => {
   const seen = new Set<string>();
-  for (const page of ['/', '/design']) {
+  for (const page of ['/', '/app', '/design']) {
     const html = await (await fetch(base + page)).text();
     for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) seen.add(path);
   }
-  for (const file of ['map', 'bots', 'effects']) seen.add(`/${file}.js`);
+  for (const file of ['map', 'bots', 'effects', 'particles', 'token']) seen.add(`/${file}.js`);
   for (const path of seen) assert.equal((await fetch(base + path)).status, 200, path);
 });
 

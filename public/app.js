@@ -1,6 +1,7 @@
 import { botPicture, colourOf } from './bots.js';
 import { decrypt, followPointer, inStep, rollingScore } from './effects.js';
 import { drawMap } from './map.js';
+import { token } from './token.js';
 
 const RUNS = {
   teamwork: 'Teamwork',
@@ -11,15 +12,6 @@ const RUNS = {
 };
 const STEP_NAMES = { research: 'Research', quiz: 'Write quiz', check: 'Check quiz' };
 const $ = (id) => document.getElementById(id);
-
-// The token arrives after "#". Keep it for this tab and take it out of the address bar.
-const fromHash = new URLSearchParams(location.hash.slice(1)).get('token');
-if (fromHash) {
-  sessionStorage.setItem('token', fromHash);
-  history.replaceState(null, '', location.pathname);
-}
-const token = sessionStorage.getItem('token');
-window.addEventListener('hashchange', () => location.reload()); // Pasting the operator link into an open tab.
 
 let state = null;
 let lastBody = '';
