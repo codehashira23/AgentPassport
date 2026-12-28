@@ -71,6 +71,12 @@ A hired agent has two minutes to accept a job and two more to finish it, so appr
 
 Send signed messages to `POST /api/message`. `src/clients.ts` is a working client, and `test/server.test.ts` shows an outside agent joining over HTTP.
 
+## Put it online
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/codehashira23/dumroo-ai)
+
+`render.yaml` sets up a free Render service that runs `npm run start:demo`. Each visitor gets a private network, chosen by a cookie, so nobody can stop someone else's run. These networks are temporary: they are deleted after 30 idle minutes or when the service restarts. The public version uses scripted agents. The real AI model and outside AIs need a local copy.
+
 ## Code map
 
 | File | Job |
@@ -86,5 +92,6 @@ Send signed messages to `POST /api/message`. `src/clients.ts` is a working clien
 | `src/scenarios.ts` | Teamwork, the three attacks and the outside AI run |
 | `src/persistence.ts` | Log files and the hub key, kept in `data/` |
 | `src/app.ts`, `src/server.ts` | Web server |
+| `src/demo.ts`, `render.yaml` | Public website, with a private network for each visitor |
 | `public/landing.js`, `public/particles.js` | Home page, and the particle robot in plain WebGL |
 | `public/app.js`, `public/map.js`, `public/bots.js`, `public/effects.js` | Page, live network map, robot faces and motion |

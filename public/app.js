@@ -1,7 +1,7 @@
 import { botPicture, colourOf } from './bots.js';
 import { decrypt, followPointer, inStep, rollingScore } from './effects.js';
 import { drawMap } from './map.js';
-import { token } from './token.js';
+import { isPublicDemo, token } from './token.js';
 
 const RUNS = {
   teamwork: 'Teamwork',
@@ -10,6 +10,8 @@ const RUNS = {
   'bad-work': 'Attack: bad work',
   'open-door': 'Invite an outside AI',
 };
+// A guest joins from the visitor's own computer, so that run needs a local copy.
+if (isPublicDemo) delete RUNS['open-door'];
 const STEP_NAMES = { research: 'Research', quiz: 'Write quiz', check: 'Check quiz' };
 const $ = (id) => document.getElementById(id);
 

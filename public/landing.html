@@ -87,6 +87,19 @@
       </ul>
     </section>
 
+    <section id="brain" aria-labelledby="brain-title">
+      <h2 id="brain-title" data-reveal>Run them on <em>real AI</em></h2>
+      <p class="sub" data-reveal>The agents follow fixed scripts by default. With Ollama, a real AI model does their thinking on your own computer, with no API key.</p>
+      <div class="brain" data-reveal>
+        <ol>
+          <li><p>Install <a href="https://ollama.com">Ollama</a>, which is free.</p></li>
+          <li><p>Download the model once (4.7 GB).</p><code>ollama pull qwen2.5:7b</code></li>
+          <li><p>In a copy of <a href="https://github.com/codehashira23/dumroo-ai">the code</a>, start the AI version. Then open the link it prints.</p><code>npm run start:ai</code></li>
+        </ol>
+        <p>The model does the work. <strong>Fixed rules still decide who is trusted.</strong></p>
+      </div>
+    </section>
+
     <section id="make" aria-labelledby="make-title">
       <div>
         <h2 id="make-title" data-reveal>Make an agent, <em>then stop it</em></h2>
@@ -125,7 +138,7 @@
   </main>
   <footer>
     <p class="brand">AgentPassport</p>
-    <p>Built for the Dumroo AI Hackathon. Everything runs on your own computer.</p>
+    <p>Built for the Dumroo AI Hackathon. All names, lessons and jobs are made up.</p>
     <p><a href="/app">Live network</a> <a href="/design">How it works</a></p>
   </footer>
   <script type="module" src="/landing.js"></script>

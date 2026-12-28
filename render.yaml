@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: agentpassport
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: npm run start:demo
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0

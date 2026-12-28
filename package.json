@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node src/server.ts",
     "start:ai": "node src/server.ts qwen2.5:7b",
+    "start:demo": "node src/demo.ts",
     "test": "node --test \"test/*.test.ts\"",
     "demo": "node src/cli.ts teamwork",
     "attack:impersonation": "node src/cli.ts impersonation",
