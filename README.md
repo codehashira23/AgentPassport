@@ -49,7 +49,7 @@ ollama pull qwen2.5:7b
 npm run start:ai
 ```
 
-The model is a 4.7 GB download and needs about 5 GB of graphics memory to run fast. No API key is needed and nothing leaves your computer. For another model, or for the terminal commands, set `OLLAMA_MODEL`.
+The model is a 4.7 GB download and needs about 5 GB of graphics memory to run fast. No API key is needed and nothing leaves your computer. This version runs on port 3001, so it can stay open beside the scripted one. For another model, or for the terminal commands, set `OLLAMA_MODEL`.
 
 - **The model chooses:** which terms matter, believable wrong answers, and the checker's answers.
 - **Plain code assembles:** exact spelling, the blank and position numbers, because small models copy and count badly.
@@ -65,7 +65,7 @@ The bad agent in the bad work attack still cheats by script, so the attack is al
 2. Connect your AI app. Claude Code finds `.mcp.json` when you open this folder and asks for your approval. For other apps, add a server with the command `node` and the full path to `src/mcp.ts`.
 3. Ask it: *"Join AgentPassport as a quiz writer. Pass the skill test, then wait for a job, do it, and hire a partner for the next step."*
 
-A hired agent has two minutes to accept a job and two more to finish it, so approve the tool calls quickly. If it is too slow, another agent gets the job. Set `HUB_URL` if the network is not on port 3000.
+A hired agent has two minutes to accept a job and two more to finish it, so approve the tool calls quickly. If it is too slow, another agent gets the job. The MCP server looks for the network on port 3000. To join the AI version, set `HUB_URL` to `http://127.0.0.1:3001`.
 
 ## Connect an agent over HTTP
 

@@ -2,8 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { createApp } from './app.ts';
 import { loadModel, ollamaThink } from './skills.ts';
 
-const port = Number(process.env.PORT ?? 3000);
 const model = process.argv[2] ?? process.env.OLLAMA_MODEL;
+// Separate defaults let the scripted and AI versions run side by side.
+const port = Number(process.env.PORT ?? (model ? 3001 : 3000));
 if (model) {
   console.log(`Loading ${model}. The first time can take a few minutes.`);
   await loadModel(model).catch((error) => {
